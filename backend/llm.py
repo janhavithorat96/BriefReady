@@ -125,8 +125,11 @@ async def extract_requirements(message: str) -> list[dict[str, Any]]:
         raise LLMUpstreamError("The AI API key was rejected. Check LLM_API_KEY in backend/.env.")
     if response.status_code == 429:
         raise LLMUpstreamError("The AI service rate limit was reached. Please wait a moment and retry.")
-    if response.status_code >= 400:
-        raise LLMUpstreamError(f"The AI service returned an error (HTTP {response.status_code}).")
+   if response.status_code >= 400:
+    print("Gemini API error:", response.status_code, response.text[:1000])
+    raise LLMUpstreamError(
+        f"The AI service returned an error (HTTP {response.status_code})."
+    )
 
     try:
         data = response.json()
