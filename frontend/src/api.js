@@ -1,8 +1,11 @@
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+
 export async function analyzeClientMessage(message) {
   let response;
 
   try {
-    response = await fetch("/api/analyze", {
+    response = await fetch(`${API_BASE_URL}/api/analyze`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -10,10 +13,13 @@ export async function analyzeClientMessage(message) {
       body: JSON.stringify({ message }),
     });
   } catch {
-    throw new Error("Could not connect to the backend server. Make sure FastAPI is running on port 8000.");
+    throw new Error(
+      "Could not connect to the backend server. Please try again."
+    );
   }
 
   let data = null;
+
   try {
     data = await response.json();
   } catch {
@@ -21,9 +27,11 @@ export async function analyzeClientMessage(message) {
   }
 
   if (!response.ok) {
-    const detail = data && typeof data.detail === "string"
-      ? data.detail
-      : `Request failed (HTTP ${response.status}). Please try again.`;
+    const detail =
+      data && typeof data.detail === "string"
+        ? data.detail
+        : `Request failed (HTTP ${response.status}). Please try again.`;
+
     throw new Error(detail);
   }
 
